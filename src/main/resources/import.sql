@@ -1,0 +1,1 @@
+-- INSERT INTO employees (id, first_name, last_name, phone_number) VALUES (nextval('employee_sequence'), 'Plamen', ' Draganov', '0888888888'), (nextval('employee_sequence'),'Misho', 'Mishov', '0999999999');
