@@ -6,6 +6,7 @@ public record EmployeeResponseDTO(
         String lastName,
         String phoneNumber,
         Long departmentId,
+        String avatarImage,
         String departmentName
 ) {
 }

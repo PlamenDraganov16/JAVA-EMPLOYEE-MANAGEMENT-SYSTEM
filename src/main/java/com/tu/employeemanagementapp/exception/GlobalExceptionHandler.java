@@ -58,4 +58,12 @@ public class GlobalExceptionHandler {
         pd.setProperty("errors", errors);
         return pd;
     }
+
+    @ExceptionHandler(CloudinaryException.class)
+    public ProblemDetail handleCloudinary(CloudinaryException ex,
+                                          HttpServletRequest req){
+        ProblemDetail problemDetail = ex.getBody();
+        problemDetail.setInstance(URI.create(req.getRequestURI()));
+        return problemDetail;
+    }
 }

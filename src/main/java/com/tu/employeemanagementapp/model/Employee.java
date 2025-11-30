@@ -25,6 +25,9 @@ public class Employee {
     @Column(name = "phone_number")
     private String phoneNumber;
 
+    @Column(name = "avatar_public_id", unique = true)
+    private String avatarPublicId;
+
     @ManyToOne
     private Department department;
 

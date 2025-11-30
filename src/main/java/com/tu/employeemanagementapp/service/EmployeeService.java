@@ -4,6 +4,7 @@ import com.tu.employeemanagementapp.dto.EmployeeNameProjectionDTO;
 import com.tu.employeemanagementapp.dto.EmployeeRequestDTO;
 import com.tu.employeemanagementapp.exception.ResourceNotFoundException;
 import com.tu.employeemanagementapp.mapper.EmployeeMapper;
+import org.springframework.http.ResponseEntity;
 import com.tu.employeemanagementapp.model.Department;
 import com.tu.employeemanagementapp.model.Employee;
 import com.tu.employeemanagementapp.repository.EmployeeRepository;
@@ -11,6 +12,7 @@ import com.tu.employeemanagementapp.repository.projection.EmployeeNameProjection
 import org.springframework.transaction.annotation.Transactional;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
+import org.springframework.web.multipart.MultipartFile;
 
 import java.util.List;
 import java.util.Optional;
@@ -23,6 +25,7 @@ public class EmployeeService {
     private final EmployeeRepository employeeRepository;
     private final DepartmentService departmentService;
     private final EmployeeMapper employeeMapper;
+    private final CloudinaryService cloudinaryService;
 
     @Transactional // Executes everything in the method at once
     public Employee saveEmployee(EmployeeRequestDTO employeeRequestDTO) {
@@ -47,24 +50,15 @@ public class EmployeeService {
 
     @Transactional
     public void deleteEmployeeById(Long id) {
-        if (employeeRepository.existsById(id)) {
-            employeeRepository.deleteById(id);
-        } else {
-            throw new ResourceNotFoundException(Employee.class, id);
-        }
+        if (employeeRepository.existsById(id)) employeeRepository.deleteById(id);
+        else throw new ResourceNotFoundException(Employee.class, id);
     }
 
     @Transactional
     public Employee patchEmployeeFirstName(Long id, String firstName) {
-        Optional<Employee> employee = employeeRepository.findById(id);
-
-        if (employee.isPresent()) {
-            Employee employee1 = employee.get();
-            employee1.setFirstName(firstName);
-            return employee1;
-        } else {
-            throw new ResourceNotFoundException(Employee.class, id);
-        }
+        Employee fetchedEmployee = getEmployeeOrThrow(id);
+        fetchedEmployee.setFirstName(firstName);
+        return employeeRepository.save(fetchedEmployee);
     }
 
     @Transactional
@@ -113,5 +107,29 @@ public class EmployeeService {
 
     public List<EmployeeNameProjectionDTO> getEmployeeNamesByFirstName(String firstName) {
         return employeeRepository.findByFirstName(firstName);
+    }
+
+    public Employee setEmployeeAvatar(Long id, MultipartFile image) {
+        Employee fetchedEmployee = getEmployeeOrThrow(id);
+        String publicId = cloudinaryService.uploadImage(image);
+
+        fetchedEmployee.setAvatarPublicId(publicId);
+        return employeeRepository.save(fetchedEmployee);
+    }
+
+    @Transactional
+    public Employee patchEmployeeAvatar(Long employeeId, MultipartFile avatarImage) {
+        Employee fetchedEmployee = getEmployeeOrThrow(employeeId);
+        String imagePublicId = cloudinaryService.uploadImage(avatarImage);
+        fetchedEmployee.setAvatarPublicId(imagePublicId);
+        return employeeRepository.save(fetchedEmployee);
+    }
+
+    @Transactional
+    public void deleteEmployeeAvatar(Long employeeId) {
+        Employee fetchedEmployee = getEmployeeOrThrow(employeeId);
+        cloudinaryService.deleteImage(fetchedEmployee.getAvatarPublicId());
+        fetchedEmployee.setAvatarPublicId(null);
+        employeeRepository.save(fetchedEmployee);
     }
 }
